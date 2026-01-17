@@ -1,0 +1,543 @@
+import React, { useState, useMemo } from 'react';
+import { Search, Filter, BookOpen, Anchor, Ship, Award, Download, Globe, Database, ChevronDown, X, BarChart3, Calendar, Users, FileText } from 'lucide-react';
+
+const EbookDashboard = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterAI, setFilterAI] = useState('SEMUA');
+  const [sortBy, setSortBy] = useState('nomor');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('SEMUA');
+
+  const ebookData = [
+    { no: 1, ai: 'DOLA', judul: 'Mengatasi Stres dan Burnout di Kapal: Panduan Mental Sehat untuk Pelaut', subjudul: 'Strategi Praktis dan Terbukti untuk Menjaga Kesehatan Mental di Laut Lepas', kategori: 'Kesehatan Mental' },
+    { no: 2, ai: 'DOLA', judul: 'Panduan Lengkap Engine Room: Kesalahan Fatal yang Harus Dihindari Pelaut Baru', subjudul: 'Skill Esensial dan Pencegahan Kegagalan Mesin untuk Engineer Pemula', kategori: 'Keterampilan Teknis' },
+    { no: 3, ai: 'DOLA', judul: 'Adaptasi Budaya dan Kehidupan Sehari-hari di Kapal', subjudul: 'Cara Efektif Menyesuaikan Diri dengan Kru Berbeda Budaya dan Menjaga Harmoni Onboard', kategori: 'Soft Skills' },
+    { no: 4, ai: 'DOLA', judul: 'Menghadapi Toxic Senioritas dan Bullying di Kapal', subjudul: 'Strategi Bertahan dan Melindungi Diri dari Konflik dan Kekerasan Psikologis Onboard', kategori: 'Kesehatan Mental' },
+    { no: 5, ai: 'DOLA', judul: 'Meniti Karier Internasional: Skill dan Persiapan yang Dibutuhkan Pelaut Indonesia', subjudul: 'Meningkatkan Daya Saing di Pasar Global dengan Standar Internasional', kategori: 'Pengembangan Karier' },
+    { no: 6, ai: 'DOLA', judul: 'Masa Depan Profesi Pelaut: Teknologi dan Tren Industri Maritim 2026-2031', subjudul: 'Persiapkan Diri dengan Pengetahuan Teknologi Baru dan Peluang Kerja Masa Depan', kategori: 'Tren Masa Depan' },
+    { no: 7, ai: 'DOLA', judul: 'Kehidupan Keluarga Pelaut: Mengelola Jarak dan Emosi', subjudul: 'Strategi Mempertahankan Hubungan Harmonis dengan Pasangan dan Anak', kategori: 'Keluarga & Hubungan' },
+    { no: 8, ai: 'DOLA', judul: 'Keselamatan dan Pencegahan Kecelakaan di Kapal: Panduan Survival Pelaut', subjudul: 'Langkah Praktis Menghindari Bahaya dan Bertahan Hidup Saat Insiden Terjadi', kategori: 'Keselamatan & Keamanan' },
+    { no: 9, ai: 'DOLA', judul: 'Skill Teknik Kapal yang Paling Dicari Pasar Global', subjudul: 'Upgrade Kemampuan Teknik untuk Mendapatkan Gaji dan Posisi Lebih Baik', kategori: 'Keterampilan Teknis' },
+    { no: 10, ai: 'DOLA', judul: 'Survival Onboard: Kebiasaan dan Mindset untuk Sukses di Laut Lepas', subjudul: 'Panduan Praktis Menjalani Hidup dan Karier Pelaut dengan Mental Baja', kategori: 'Kesehatan Mental' },
+    { no: 11, ai: 'DOLA', judul: 'Rahasia Investasi dan Keuangan Pelaut: Cara Kaya Raya di Usia Muda', subjudul: 'Strategi Cerdas Mengelola Gaji Tinggi dan Meraih Kebebasan Finansial', kategori: 'Keuangan & Investasi' },
+    { no: 12, ai: 'DOLA', judul: 'Panduan Lengkap untuk Pelaut Kapal Pesiar: Karier Impian dengan Gaji Fantastis', subjudul: 'Tips Lolos Interview, Adaptasi Cepat, dan Sukses di Industri Kapal Pesiar', kategori: 'Pengembangan Karier' },
+    { no: 13, ai: 'DOLA', judul: 'Hukum Maritim Internasional untuk Pelaut: Hak dan Kewajiban di Laut Lepas', subjudul: 'Lindungi Diri dari Masalah Hukum dan Pahami Aturan yang Berlaku', kategori: 'Hukum & Regulasi' },
+    { no: 14, ai: 'DOLA', judul: 'Komunikasi Efektif di Kapal: Membangun Tim Solid dan Mencegah Konflik', subjudul: 'Teknik Komunikasi Interpersonal untuk Meningkatkan Produktivitas dan Harmoni', kategori: 'Soft Skills' },
+    { no: 15, ai: 'DOLA', judul: 'Kiat Sukses Ujian Sertifikasi Pelaut: Persiapan Lengkap dan Strategi Lolos', subjudul: 'Panduan Belajar Efektif dan Contoh Soal untuk Meningkatkan Peluang Lulus', kategori: 'Pendidikan & Sertifikasi' },
+    { no: 16, ai: 'PERPLEXITY', judul: 'Masa Depan Pelaut 2030: Prediksi Kekurangan 100.000 Officer Global', subjudul: 'Siapkan Karier Anda Sebelum Ribuan Lowongan Hilang karena Automatisasi', kategori: 'Tren Masa Depan' },
+    { no: 17, ai: 'PERPLEXITY', judul: 'Tren Gaji Pelaut 2026: Naik 6% Tapi Hanya untuk Skill Baru', subjudul: 'Minimum Wage $690/Month – Cara Maksimalkan Rp20 Juta/Bulan', kategori: 'Keuangan & Investasi' },
+    { no: 18, ai: 'PERPLEXITY', judul: 'Automatisasi Kapal: Ancaman atau Peluang Emas untuk Pelaut Indonesia', subjudul: 'Belajar IoT & AI Sebelum Diganti Robot di 2030', kategori: 'Tren Masa Depan' },
+    { no: 19, ai: 'PERPLEXITY', judul: 'Kekurangan Pelaut Indonesia 2026: Cara Kuasai Pasar Global', subjudul: '1,9 Juta Lowongan Dunia – Strategi Masuk Tanker & Offshore', kategori: 'Pengembangan Karier' },
+    { no: 20, ai: 'PERPLEXITY', judul: 'Tren Maritim 2026: Green Fuels & Digitalisasi Ubah Profesi Anda', subjudul: '800.000 Pelaut Butuh Training Baru – Jadi yang Pertama', kategori: 'Tren Masa Depan' },
+    { no: 21, ai: 'PERPLEXITY', judul: 'Forecast Pekerjaan Pelaut 5-10 Tahun: Asia & Arctic Route Booming', subjudul: 'Emerging Markets Buka 100rb Jobs – Skill yang Dicari Perusahaan', kategori: 'Pengembangan Karier' },
+    { no: 22, ai: 'PERPLEXITY', judul: 'Teknologi Baru Maritim: Drone, VR, & Big Data untuk Karier Aman', subjudul: 'Kurangi Risiko & Downtime – Skill Mahal yang Direkrut 2026', kategori: 'Keterampilan Teknis' },
+    { no: 23, ai: 'PERPLEXITY', judul: 'Demand Officer Indonesia vs Global: Tutup Gap 17 Tahun Tertinggi', subjudul: 'Strategi Naik Pangkat di Tengah Shortage 11.8%', kategori: 'Pengembangan Karier' },
+    { no: 24, ai: 'PERPLEXITY', judul: 'Masa Depan Industri Maritim: Offshore Wind & Biotech Jobs Baru', subjudul: 'Transisi dari Kapal ke Ocean Economy 100 Juta Jobs', kategori: 'Tren Masa Depan' },
+    { no: 25, ai: 'PERPLEXITY', judul: 'Gaji & Demand Pelaut Tanker 2026: Maksimalkan di Krisis Supply', subjudul: 'Rp25-40 Juta/Bulan – Negara Top Rekrut Indonesia', kategori: 'Keuangan & Investasi' },
+    { no: 26, ai: 'PERPLEXITY', judul: 'AI di Kapal 2026: Skill Wajib Bertahan 10 Tahun', subjudul: 'Dari Watchkeeping ke Shore Control – Roadmap Karier', kategori: 'Tren Masa Depan' },
+    { no: 27, ai: 'PERPLEXITY', judul: 'Peluang Pekerjaan Maritim ID 2030: Fleet Growth Booming', subjudul: 'Isi Kekosongan 96k Officer Global', kategori: 'Pengembangan Karier' },
+    { no: 28, ai: 'PERPLEXITY', judul: 'Tren Sustainability Maritim: Karier di Green Shipping', subjudul: 'Kurangi Emisi, Naikkan Gaji Anda', kategori: 'Tren Masa Depan' },
+    { no: 29, ai: 'GEMINI', judul: 'Buku Saku Survival Taruna Onboard', subjudul: 'Panduan Anti-Dibully, Cepat Adaptasi, dan Cara Elegan Menghadapi Senioritas di Kapal', kategori: 'Panduan Survival' },
+    { no: 30, ai: 'GEMINI', judul: 'Dining Table Diplomacy', subjudul: 'Etika Makan, Bergaul, dan Membangun Koneksi di Mess Hall Kapal Internasional', kategori: 'Soft Skills' },
+    { no: 31, ai: 'GEMINI', judul: 'The Ghost on Board: Menaklukkan Kesepian', subjudul: 'Strategi Menjaga Kewarasan dan Kebahagiaan Saat Berbulan-bulan di Tengah Laut', kategori: 'Kesehatan Mental' },
+    { no: 32, ai: 'GEMINI', judul: 'Manual Hidup Hemat di Kapal', subjudul: 'Cara Pulang Bawa Ratusan Juta Tanpa Terjebak Gaya Hidup Boros di Pelabuhan', kategori: 'Keuangan & Investasi' },
+    { no: 33, ai: 'GEMINI', judul: 'Zero Mistake: Adaptasi Deck Watchkeeping', subjudul: 'Panduan Praktis Junior Officer Agar Tidak Dimarahi Captain di Anjungan', kategori: 'Keterampilan Teknis' },
+    { no: 34, ai: 'GEMINI', judul: 'Fit at Sea: Gym Tanpa Alat di Kapal', subjudul: 'Rahasia Badan Tegap dan Sehat Meski Sibuk Kerja di Kamar Mesin atau Dek', kategori: 'Kesehatan & Kebugaran' },
+    { no: 35, ai: 'GEMINI', judul: 'English for Galley & Deck', subjudul: 'Komunikasi Praktis Bahasa Inggris di Kapal Tanpa Harus Hafal Grammar', kategori: 'Keterampilan Bahasa' },
+    { no: 36, ai: 'GEMINI', judul: 'The Junior Survival Kit', subjudul: '100 Kesalahan Pemula yang Harus Kamu Hindari Agar Kontrak Tidak Diputus Tengah Jalan', kategori: 'Panduan Survival' },
+    { no: 37, ai: 'GEMINI', judul: 'Mastering Ship Laundry & Cabin Care', subjudul: 'Tips Hidup Rapi, Wangi, dan Profesional di Ruang Terbatas', kategori: 'Kehidupan Sehari-hari' },
+    { no: 38, ai: 'GEMINI', judul: 'Koneksi di Tengah Laut', subjudul: 'Trik Hemat Kuota Internet Satelit dan Cara Komunikasi Efektif dengan Keluarga', kategori: 'Keluarga & Hubungan' },
+    { no: 39, ai: 'QWEN', judul: 'Global Seafarer Passport', subjudul: 'Jalur Karier dari Deck Cadet ke Kapten Kapal Multinasional dalam 8 Tahun', kategori: 'Pengembangan Karier' },
+    { no: 40, ai: 'QWEN', judul: 'ECDIS Mastery for Third Engineers', subjudul: 'Skill Teknis yang Bikin Perusahaan Eropa Berebut Merekrutmu', kategori: 'Keterampilan Teknis' },
+    { no: 41, ai: 'QWEN', judul: 'Salary Negotiation Bible for Seafarers', subjudul: 'Cara Dapatkan Gaji 3x Lipat Tanpa Pengalaman Internasional', kategori: 'Keuangan & Investasi' },
+    { no: 42, ai: 'QWEN', judul: 'Norwegian Crew Secrets', subjudul: 'Mengapa Pelaut Norwegia Bisa Pensiun di Usia 45 Tahun?', kategori: 'Keuangan & Investasi' },
+    { no: 43, ai: 'QWEN', judul: 'Bahasa Isyarat Darurat Internasional', subjudul: '36 Kode yang Bisa Selamatkan Nyawamu Saat Bahasa Gagal di Kapal Multinasional', kategori: 'Keselamatan & Keamanan' },
+    { no: 44, ai: 'QWEN', judul: 'Women at Sea: Breaking the Steel Ceiling', subjudul: 'Strategi Nyata Wanita Indonesia Menjadi Chief Engineer di Kapal Eropa', kategori: 'Pengembangan Karier' },
+    { no: 45, ai: 'QWEN', judul: 'Green Shipping Revolution', subjudul: 'Skill Masa Depan yang Wajib Dimiliki Pelaut Sebelum 2030', kategori: 'Tren Masa Depan' },
+    { no: 46, ai: 'QWEN', judul: 'The 90-Day Visa Hacks', subjudul: 'Cara Bebas Visa ke 40 Negara dengan Status Pelaut', kategori: 'Hukum & Regulasi' },
+    { no: 47, ai: 'QWEN', judul: 'Blacklist Ship Avoidance Guide', subjudul: 'Cara Deteksi Kapal Bermasalah Sebelum Naik - Simpan Nyawa & Kariermu', kategori: 'Keselamatan & Keamanan' },
+    { no: 48, ai: 'QWEN', judul: 'From Wiper to Captain: The Indonesian Roadmap', subjudul: 'Rencana 10 Tahun Ala Kapten Ferry Tan (Kapal LNG Terbesar Dunia)', kategori: 'Pengembangan Karier' },
+    { no: 49, ai: 'QWEN', judul: 'Seafarer Crypto Handbook', subjudul: 'Investasi Gaji di Aset Digital Aman', kategori: 'Keuangan & Investasi' },
+    { no: 50, ai: 'QWEN', judul: 'MLC 2006 Survival Kit', subjudul: 'Lawan Pemotongan Gaji Ilegal', kategori: 'Hukum & Regulasi' },
+    { no: 51, ai: 'QWEN', judul: 'Panduan Pulang Naik Kapal Pesiar', subjudul: 'Strategi Rekrutmen di Carnival/Royal Caribbean', kategori: 'Pengembangan Karier' },
+    { no: 52, ai: 'QWEN', judul: 'Bahasa Tagalog untuk ABK', subjudul: 'Teknik Komunikasi Efektif dengan Kru Filipina', kategori: 'Keterampilan Bahasa' },
+    { no: 53, ai: 'QWEN', judul: 'Emergency Repatriation Hacks', subjudul: 'Cara Pulang Cepat Saat Sakit/Konflik', kategori: 'Hukum & Regulasi' },
+    { no: 54, ai: 'CLAUDE', judul: 'Bertahan Sendirian: Panduan Mental Survival Pelaut Indonesia', subjudul: 'Cara Mengatasi Kesepian, Depresi, dan Tekanan Mental di Tengah Laut Tanpa Psikolog', kategori: 'Kesehatan Mental' },
+    { no: 55, ai: 'CLAUDE', judul: '3 Bulan Pertama yang Menentukan: Survival Guide Pelaut Pemula', subjudul: 'Rahasia Melewati Fase Paling Berat dalam Karier Pelaut Tanpa Pulang Kampung', kategori: 'Panduan Survival' },
+    { no: 56, ai: 'CLAUDE', judul: 'Pulang Bukan Berarti Kalah: Panduan Mental Repatriasi Pelaut', subjudul: 'Cara Bangkit Setelah Sign-Off Darurat, Depresi Onboard, atau Resign Paksa', kategori: 'Kesehatan Mental' },
+    { no: 57, ai: 'CLAUDE', judul: 'Hubungan Jarak Jauh Pelaut: Cara Menjaga Cinta & Keluarga dari 10.000 Km', subjudul: 'Strategi Nyata Agar Pasangan Tidak Selingkuh, Anak Tidak Lupa Ayah, dan Pernikahan Tetap Awet', kategori: 'Keluarga & Hubungan' },
+    { no: 58, ai: 'CLAUDE', judul: 'Dari Overthinking ke Peaceful Mind: Mindfulness untuk Pelaut', subjudul: 'Teknik Meditasi & Mental Reset 10 Menit untuk Pelaut yang Tidak Bisa Tidur Nyenyak', kategori: 'Kesehatan Mental' },
+    { no: 59, ai: 'CLAUDE', judul: 'Mental Warrior Pelaut: Dari Rapuh Menjadi Tangguh', subjudul: 'Cara Membangun Ketahanan Mental Seperti Navy SEAL untuk Bertahan di Kapal Paling Brutal', kategori: 'Kesehatan Mental' },
+    { no: 60, ai: 'CLAUDE', judul: 'Logbook Emosi Pelaut: Journaling untuk Mental Health di Kapal', subjudul: 'Metode Terbukti Menurunkan Stress 60% dengan Menulis 15 Menit Sehari', kategori: 'Kesehatan Mental' },
+    { no: 61, ai: 'CLAUDE', judul: 'Selamat Datang di Neraka: Persiapan Mental untuk Kapal Paling Brutal', subjudul: 'Yang Tidak Diajarkan di Sekolah Pelayaran Tentang Realitas Kapal Galak, Senior Toxic, dan Tekanan Ekstrem', kategori: 'Panduan Survival' },
+    { no: 62, ai: 'CLAUDE', judul: 'Healing After Sea: Panduan Reintegrasi untuk Pelaut Pulang Kampung', subjudul: 'Cara Kembali Normal Setelah Berbulan-bulan di Kapal: Mengatasi Reverse Culture Shock', kategori: 'Kesehatan Mental' },
+    { no: 63, ai: 'CLAUDE', judul: 'Strategi Anti-Bunuh Diri: Lifeline untuk Pelaut di Titik Terendah', subjudul: 'Apa yang Harus Dilakukan Saat Kamu Sudah Tidak Kuat Lagi dan Tidak Ada yang Bisa Diajak Bicara', kategori: 'Kesehatan Mental' },
+    { no: 64, ai: 'CLAUDE', judul: 'Toxic-Proof: Cara Menghadapi Bullying & Senioritas Brutal di Kapal', subjudul: 'Strategi Bertahan dari Senior Galak, Pelecehan Verbal, dan Toxic Culture Tanpa Resign', kategori: 'Kesehatan Mental' },
+    { no: 65, ai: 'CLAUDE', judul: 'Kode Mental Pelaut: 50 Prinsip Psikologi Bertahan Hidup di Laut', subjudul: 'Wisdom dari 1000+ Pelaut Senior yang Bertahan 10+ Tahun di Industri Paling Brutal', kategori: 'Kesehatan Mental' },
+    { no: 66, ai: 'CLAUDE', judul: 'Self-Care di Kapal: Panduan Wellness untuk Pelaut Modern', subjudul: 'Cara Merawat Kesehatan Mental, Fisik, dan Emosional dengan Fasilitas Terbatas di Kapal', kategori: 'Kesehatan & Kebugaran' },
+    { no: 67, ai: 'CLAUDE', judul: 'Pelaut Introvert: Cara Bertahan Hidup Sosial di Kapal Tanpa Kehilangan Diri', subjudul: 'Strategi untuk Tipe Pendiam yang Dipaksa Hidup 24/7 dengan Orang Lain dalam Ruang Sempit', kategori: 'Kesehatan Mental' },
+    { no: 68, ai: 'CLAUDE', judul: 'From Trauma to Triumph: Bangkit dari Kecelakaan Kapal & PTSD', subjudul: 'Panduan Recovery untuk Pelaut yang Pernah Alami Kecelakaan, Kehilangan Kru, atau Trauma Berat di Laut', kategori: 'Kesehatan Mental' },
+    { no: 69, ai: 'DEEPSEEK', judul: 'Dari Deck Cadet ke Captain: Roadmap Karier Pelaut', subjudul: 'Panduan Strategis Menapak Tangga Hierarki Kapal dalam 10 Tahun', kategori: 'Pengembangan Karier' },
+    { no: 70, ai: 'DEEPSEEK', judul: 'Negosiasi Kontrak Pelaut: Seni Meraih Gaji Optimal', subjudul: 'Strategi Deal dengan Agency, Tips Baca POEA, dan Hak sesuai MLC 2006', kategori: 'Keuangan & Investasi' },
+    { no: 71, ai: 'DEEPSEEK', judul: 'Pelaut Entrepreneur: Bisnis Sampingan untuk Anak Kapal', subjudul: 'Ide Investasi, Online Business, dan Persiapan Pensiun Dini dari Laut', kategori: 'Keuangan & Investasi' },
+    { no: 72, ai: 'DEEPSEEK', judul: 'Digital Deckhand: Aplikasi Wajib Pelaut Modern', subjudul: 'Review 50+ Tools: Navigasi, Komunikasi, Logbook, Hingga Finansial di Kapal', kategori: 'Teknologi & Digital' },
+    { no: 73, ai: 'DEEPSEEK', judul: 'Engine Room Secrets: Rahasia Mesin Kapal dari Chief Engineer', subjudul: 'Troubleshooting Harian, Preventive Maintenance, dan Hemat Bahan Bakar', kategori: 'Keterampilan Teknis' },
+    { no: 74, ai: 'DEEPSEEK', judul: 'Cybersecurity di Kapal: Lindungi Data dari Ancaman Digital', subjudul: 'Panduan Praktis Melindungi Sistem Bridge, EOBD, dan Komunikasi Kru', kategori: 'Teknologi & Digital' },
+    { no: 75, ai: 'DEEPSEEK', judul: 'SeaFood Nutrition: Diet Sehat di Tengah Laut', subjudul: 'Menu Praktis untuk Stamina, Atasi Kolesterol, dan Bertahan di Cuaca Ekstrem', kategori: 'Kesehatan & Kebugaran' },
+    { no: 76, ai: 'DEEPSEEK', judul: 'Mental Anchor: Teknik Stabilisasi Emosi di Atas Kapal', subjudul: 'Copium Mechanism, Mindfulness di Laut, dan Konseling Online untuk Pelaut', kategori: 'Kesehatan Mental' },
+    { no: 77, ai: 'DEEPSEEK', judul: 'First Responder di Kapal: Pertolongan Pertama Tanpa Dokter', subjudul: 'Prosedur Medis Darurat, Kit Obat Wajib, dan Telemedicine untuk Pelaut', kategori: 'Kesehatan & Kebugaran' },
+    { no: 78, ai: 'DEEPSEEK', judul: 'Ketika Masalah Hukum Menghampiri: Panduan Legal Pelaut', subjudul: 'Menghadapi Insiden Kapal, Sengketa Agency, dan Perlindungan Hukum Internasional', kategori: 'Hukum & Regulasi' },
+    { no: 79, ai: 'DEEPSEEK', judul: 'Customs & Immigration Mastery: Lolos Cepat di Setiap Pelabuhan', subjudul: 'Prosedur Clearance, Dokumen Wajib, dan Tips Berurusan dengan Port Authority', kategori: 'Hukum & Regulasi' },
+    { no: 80, ai: 'DEEPSEEK', judul: 'Zero Waste Sailor: Pelaut Ramah Lingkungan', subjudul: 'Teknik Minimisasi Sampah Plastik, Pengolahan Limbah, dan Green Shipping Practices', kategori: 'Lingkungan & Sustainability' },
+    { no: 81, ai: 'DEEPSEEK', judul: 'Biodiversity Guardian: Peran Pelaut dalam Konservasi Laut', subjudul: 'Identifikasi Spesies Laut, Lapor Polusi, dan Partisipasi dalam Program Maritim Hijau', kategori: 'Lingkungan & Sustainability' },
+    { no: 82, ai: 'DEEPSEEK', judul: 'Specialist Vessel Crew: Peluang di Kapal Khusus', subjudul: 'Prosedur Kerja di Kapal LNG, Cruise Ship, Offshore Platform, dan Research Vessel', kategori: 'Keahlian Khusus' },
+    { no: 83, ai: 'DEEPSEEK', judul: 'Bahasa Isyarat Maritim: Komunikasi Universal di Laut', subjudul: 'Kode Flag, Semaphore, dan Teknik Komunikasi saat Radio Silence', kategori: 'Keterampilan Bahasa' },
+    { no: 84, ai: 'CHATGPT', judul: '100 Hari Pertama di Atas Kapal', subjudul: 'Realita, Tekanan, dan Kekuatan Mental Pelaut Modern', kategori: 'Panduan Survival' },
+    { no: 85, ai: 'CHATGPT', judul: 'The First 100 Days at Sea', subjudul: 'A Real Survival Guide for Modern Seafarers', kategori: 'Panduan Survival' },
+    { no: 86, ai: 'CHATGPT', judul: 'Seafarer Life', subjudul: 'From Training to Real Maritime Industry', kategori: 'Pengembangan Karier' },
+    { no: 87, ai: 'CHATGPT', judul: 'Di Balik Dek Kapal', subjudul: 'Kehidupan, Hierarki, dan Disiplin Seorang Pelaut', kategori: 'Kehidupan Sehari-hari' },
+    { no: 88, ai: 'CHATGPT', judul: 'Pelaut Life: Expectation vs Reality', subjudul: 'Kehidupan Nyata yang Tak Pernah Diceritakan', kategori: 'Panduan Survival' },
+    { no: 89, ai: 'CHATGPT', judul: 'Bertahan di Laut Lepas', subjudul: 'Mental, Tekanan, dan Cerita dari Tengah Samudera', kategori: 'Kesehatan Mental' },
+    { no: 90, ai: 'CHATGPT', judul: 'Di Antara Gelombang', subjudul: 'Kisah Nyata Tentang Tekanan, Rindu, dan Ketahanan Mental', kategori: 'Kesehatan Mental' },
+    { no: 91, ai: 'CHATGPT', judul: 'From Shore to Ship', subjudul: 'The Real Transition Every Seafarer Faces', kategori: 'Pengembangan Karier' },
+    { no: 92, ai: 'CHATGPT', judul: 'Below Deck Reality', subjudul: 'Life, Pressure, and Survival at Sea', kategori: 'Kehidupan Sehari-hari' },
+    { no: 93, ai: 'CHATGPT', judul: 'Ekosistem Maritim Modern', subjudul: 'Kehidupan, Regulasi, Pendidikan & Teknologi Laut', kategori: 'Pendidikan & Sertifikasi' },
+    { no: 94, ai: 'CHATGPT', judul: 'Surviving the Ocean', subjudul: 'What They Do Not Teach You in Maritime School', kategori: 'Panduan Survival' },
+    { no: 95, ai: 'CHATGPT', judul: 'Anak Laut', subjudul: 'Cerita Perjalanan, Tekanan, dan Harapan di Tengah Ombak', kategori: 'Kesehatan Mental' },
+    { no: 96, ai: 'CHATGPT', judul: 'The Sea Does Not Care', subjudul: 'Stories of Strength, Loss, and Brotherhood', kategori: 'Kesehatan Mental' },
+    { no: 97, ai: 'CHATGPT', judul: '100 Hari di Samudera', subjudul: 'Panduan Mental & Fisik Pelaut Modern', kategori: 'Kesehatan & Kebugaran' },
+    { no: 98, ai: 'CHATGPT', judul: 'Di Ujung Laut Ada Rumah', subjudul: 'Tentang Rindu, Disiplin, dan Tujuan Hidup Pelaut', kategori: 'Keluarga & Hubungan' },
+  ];
+
+  const aiColors = {
+    DOLA: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', badge: 'bg-blue-100', icon: '🤖' },
+    PERPLEXITY: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', badge: 'bg-purple-100', icon: '🔮' },
+    GEMINI: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', badge: 'bg-green-100', icon: '⭐' },
+    QWEN: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', badge: 'bg-amber-100', icon: '🎯' },
+    CLAUDE: { bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-700', badge: 'bg-rose-100', icon: '🧠' },
+    DEEPSEEK: { bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-700', badge: 'bg-cyan-100', icon: '🚀' },
+    CHATGPT: { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', badge: 'bg-emerald-100', icon: '💬' },
+  };
+
+  const categories = ['SEMUA', 'Kesehatan Mental', 'Keterampilan Teknis', 'Pengembangan Karier', 'Tren Masa Depan', 'Keuangan & Investasi', 'Keselamatan & Keamanan', 'Soft Skills', 'Keluarga & Hubungan', 'Panduan Survival', 'Kesehatan & Kebugaran', 'Keterampilan Bahasa', 'Kehidupan Sehari-hari', 'Hukum & Regulasi', 'Pendidikan & Sertifikasi', 'Teknologi & Digital', 'Lingkungan & Sustainability', 'Keahlian Khusus'];
+
+  const filteredAndSortedData = useMemo(() => {
+    let filtered = ebookData;
+    
+    if (filterAI !== 'SEMUA') {
+      filtered = filtered.filter(book => book.ai === filterAI);
+    }
+    
+    if (selectedCategory !== 'SEMUA') {
+      filtered = filtered.filter(book => book.kategori === selectedCategory);
+    }
+    
+    if (searchTerm) {
+      filtered = filtered.filter(book => 
+        book.judul.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        book.subjudul.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        book.kategori.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    return filtered.sort((a, b) => {
+      if (sortBy === 'nomor') return a.no - b.no;
+      if (sortBy === 'judul') return a.judul.localeCompare(b.judul);
+      if (sortBy === 'ai') return a.ai.localeCompare(b.ai);
+      return 0;
+    });
+  }, [searchTerm, filterAI, sortBy, selectedCategory]);
+
+  const aiStats = useMemo(() => {
+    const stats = {};
+    ebookData.forEach(book => {
+      stats[book.ai] = (stats[book.ai] || 0) + 1;
+    });
+    return stats;
+  }, []);
+
+  const categoryStats = useMemo(() => {
+    const stats = {};
+    ebookData.forEach(book => {
+      stats[book.kategori] = (stats[book.kategori] || 0) + 1;
+    });
+    return stats;
+  }, []);
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setFilterAI('SEMUA');
+    setSelectedCategory('SEMUA');
+    setSortBy('nomor');
+  };
+
+  const aiList = ['SEMUA', 'DOLA', 'PERPLEXITY', 'GEMINI', 'QWEN', 'CLAUDE', 'DEEPSEEK', 'CHATGPT'];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100">
+      {/* Header */}
+      <header className="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex items-center space-x-3 mb-4 md:mb-0">
+              <Anchor className="w-10 h-10" />
+              <div>
+                <h1 className="text-3xl font-bold">Maritime Survival Library</h1>
+                <p className="text-blue-200">Perpustakaan Digital Lengkap untuk Pelaut Professional</p>
+              </div>
+            </div>
+            
+            <div className="flex flex-wrap gap-4 items-center">
+              <div className="flex items-center space-x-2 bg-blue-700 px-4 py-2 rounded-lg">
+                <Globe className="w-5 h-5" />
+                <span>Online & Offline Access</span>
+              </div>
+              <div className="flex items-center space-x-2 bg-blue-700 px-4 py-2 rounded-lg">
+                <Database className="w-5 h-5" />
+                <span>Available on GitHub</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Stats Bar */}
+      <div className="bg-white shadow-md">
+        <div className="container mx-auto px-4 py-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-blue-50 p-4 rounded-xl border border-blue-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Total Ebooks</p>
+                  <p className="text-3xl font-bold text-blue-700">{ebookData.length}</p>
+                </div>
+                <BookOpen className="w-10 h-10 text-blue-500" />
+              </div>
+            </div>
+            
+            <div className="bg-purple-50 p-4 rounded-xl border border-purple-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">AI Creators</p>
+                  <p className="text-3xl font-bold text-purple-700">{Object.keys(aiStats).length}</p>
+                </div>
+                <Users className="w-10 h-10 text-purple-500" />
+              </div>
+            </div>
+            
+            <div className="bg-green-50 p-4 rounded-xl border border-green-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Kategori</p>
+                  <p className="text-3xl font-bold text-green-700">{Object.keys(categoryStats).length}</p>
+                </div>
+                <FileText className="w-10 h-10 text-green-500" />
+              </div>
+            </div>
+            
+            <div className="bg-amber-50 p-4 rounded-xl border border-amber-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Tersedia</p>
+                  <p className="text-3xl font-bold text-amber-700">98+ Ebooks</p>
+                </div>
+                <Download className="w-10 h-10 text-amber-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-8">
+        {/* Search and Filters */}
+        <div className="mb-8 bg-white rounded-2xl shadow-lg p-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            {/* Search */}
+            <div className="md:col-span-2">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <input
+                  type="text"
+                  placeholder="Cari ebook berdasarkan judul, subjudul, atau kategori..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all"
+                />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Sort */}
+            <div>
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none appearance-none bg-white"
+                >
+                  <option value="nomor">📊 Urutkan berdasarkan Nomor</option>
+                  <option value="judul">🔤 Urutkan berdasarkan Judul</option>
+                  <option value="ai">🤖 Urutkan berdasarkan AI</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Filter Chips */}
+          <div className="flex flex-wrap gap-3 mb-4">
+            <div className="flex items-center space-x-2">
+              <Filter className="w-5 h-5 text-gray-500" />
+              <span className="font-medium">Filter:</span>
+            </div>
+            
+            {/* AI Filter */}
+            <div className="flex flex-wrap gap-2">
+              {aiList.map((ai) => (
+                <button
+                  key={ai}
+                  onClick={() => setFilterAI(ai)}
+                  className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                    filterAI === ai
+                      ? 'bg-blue-600 text-white shadow-md'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {ai === 'SEMUA' ? '🌐 Semua AI' : `${aiColors[ai]?.icon || '🤖'} ${ai}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Category Filter */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex items-center space-x-2">
+              <BarChart3 className="w-5 h-5 text-gray-500" />
+              <span className="font-medium">Kategori:</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {categories.slice(0, 8).map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                    selectedCategory === category
+                      ? 'bg-green-600 text-white shadow-md'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {category === 'SEMUA' ? '📚 Semua Kategori' : category}
+                </button>
+              ))}
+              {categories.length > 8 && (
+                <div className="relative group">
+                  <button className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">
+                    Lainnya +
+                  </button>
+                  <div className="absolute hidden group-hover:grid grid-cols-2 gap-1 bg-white shadow-lg p-3 rounded-lg z-10 mt-1">
+                    {categories.slice(8).map((category) => (
+                      <button
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`px-3 py-1.5 rounded text-sm font-medium whitespace-nowrap ${
+                          selectedCategory === category
+                            ? 'bg-green-600 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Results and Clear */}
+          <div className="flex justify-between items-center">
+            <div className="text-gray-600">
+              <span className="font-semibold">{filteredAndSortedData.length}</span> dari{' '}
+              <span className="font-semibold">{ebookData.length}</span> ebook ditemukan
+            </div>
+            <button
+              onClick={clearFilters}
+              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors flex items-center space-x-2"
+            >
+              <X className="w-4 h-4" />
+              <span>Reset Filter</span>
+            </button>
+          </div>
+        </div>
+
+        {/* AI Stats Grid */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold mb-4 flex items-center space-x-2">
+            <BarChart3 className="w-6 h-6" />
+            <span>Statistik AI Pencipta</span>
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+            {Object.entries(aiStats).map(([ai, count]) => (
+              <button
+                key={ai}
+                onClick={() => setFilterAI(ai)}
+                className={`p-4 rounded-xl border-2 transition-all transform hover:scale-105 hover:shadow-lg ${
+                  filterAI === ai
+                    ? 'ring-2 ring-offset-2 ring-blue-500 shadow-lg'
+                    : 'hover:shadow-md'
+                } ${aiColors[ai]?.bg} ${aiColors[ai]?.border}`}
+              >
+                <div className="text-center">
+                  <div className="text-2xl mb-2">{aiColors[ai]?.icon}</div>
+                  <div className={`font-bold text-lg ${aiColors[ai]?.text}`}>{ai}</div>
+                  <div className="text-gray-600">{count} Ebooks</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Ebook Grid */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold mb-4 flex items-center space-x-2">
+            <BookOpen className="w-6 h-6" />
+            <span>Koleksi Ebook</span>
+            <span className="bg-blue-100 text-blue-700 text-sm font-medium px-3 py-1 rounded-full">
+              {filteredAndSortedData.length} items
+            </span>
+          </h2>
+          
+          {filteredAndSortedData.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-2xl shadow-lg">
+              <div className="text-gray-400 mb-4">
+                <BookOpen className="w-20 h-20 mx-auto" />
+              </div>
+              <h3 className="text-2xl font-bold text-gray-600 mb-2">Tidak Ada Hasil</h3>
+              <p className="text-gray-500 mb-6">Coba kata kunci atau filter yang berbeda</p>
+              <button
+                onClick={clearFilters}
+                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+              >
+                Reset Semua Filter
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredAndSortedData.map((book) => (
+                <div
+                  key={book.no}
+                  className={`bg-white rounded-xl shadow-lg overflow-hidden border-2 hover:shadow-xl transition-all transform hover:-translate-y-1 ${aiColors[book.ai]?.border}`}
+                >
+                  <div className={`p-5 ${aiColors[book.ai]?.bg}`}>
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="flex items-center space-x-2">
+                        <span className={`px-3 py-1 rounded-full text-sm font-bold ${aiColors[book.ai]?.badge} ${aiColors[book.ai]?.text}`}>
+                          {aiColors[book.ai]?.icon} {book.ai}
+                        </span>
+                      </div>
+                      <span className="text-gray-500 font-mono font-bold">
+                        #{book.no.toString().padStart(3, '0')}
+                      </span>
+                    </div>
+                    
+                    <h3 className="text-xl font-bold text-gray-800 mb-2 line-clamp-2">
+                      {book.judul}
+                    </h3>
+                    
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+                      {book.subjudul}
+                    </p>
+                    
+                    <div className="flex justify-between items-center">
+                      <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
+                        {book.kategori}
+                      </span>
+                      <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center space-x-2">
+                        <Download className="w-4 h-4" />
+                        <span>Download</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-gradient-to-r from-gray-800 to-gray-900 text-white">
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <div className="flex items-center space-x-3 mb-4">
+                <Anchor className="w-8 h-8" />
+                <h2 className="text-2xl font-bold">Maritime Survival Library</h2>
+              </div>
+              <p className="text-gray-300">
+                Koleksi lengkap ebook untuk pelaut Indonesia, tersedia dalam format online dan offline. 
+                Akses kapan saja, di mana saja - bahkan di tengah laut!
+              </p>
+            </div>
+            
+            <div>
+              <h3 className="text-xl font-bold mb-4 flex items-center space-x-2">
+                <BarChart3 className="w-5 h-5" />
+                <span>Statistik Koleksi</span>
+              </h3>
+              <ul className="space-y-2">
+                <li className="flex justify-between">
+                  <span className="text-gray-300">Total Ebook:</span>
+                  <span className="font-bold">{ebookData.length} Judul</span>
+                </li>
+                <li className="flex justify-between">
+                  <span className="text-gray-300">AI Pencipta:</span>
+                  <span className="font-bold">{Object.keys(aiStats).length} AI</span>
+                </li>
+                <li className="flex justify-between">
+                  <span className="text-gray-300">Kategori:</span>
+                  <span className="font-bold">{Object.keys(categoryStats).length}+ Kategori</span>
+                </li>
+                <li className="flex justify-between">
+                  <span className="text-gray-300">Bahasa:</span>
+                  <span className="font-bold">Indonesia & Inggris</span>
+                </li>
+              </ul>
+            </div>
+            
+            <div>
+              <h3 className="text-xl font-bold mb-4">Quick Links</h3>
+              <div className="grid grid-cols-2 gap-3">
+                <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors text-center">
+                  GitHub Repository
+                </button>
+                <button className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg transition-colors text-center">
+                  Documentation
+                </button>
+                <button className="px-4 py-2 bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors text-center col-span-2">
+                  Download Offline Version
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-700 mt-8 pt-8 text-center">
+            <p className="text-gray-400">
+              Created with ❤️ by Rafael Sukirno, CE | © 2026 Maritime Digital Library - All Rights Reserved
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default EbookDashboard;
